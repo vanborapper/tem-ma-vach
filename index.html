@@ -132,7 +132,7 @@ function draw(cv,s,page,q,oy=0,bh0=0){
   const FH=Math.round(s.H*q);cv.width=Math.round(s.W*q);cv.height=bh0||FH;
   const g=cv.getContext("2d",{willReadFrequently:q>8});
   g.fillStyle="#fff";g.fillRect(0,0,cv.width,cv.height);g.translate(0,-oy);g.fillStyle="#000";g.textAlign="center";g.textBaseline="alphabetic";
-  if(s.cut){const t=Math.max(2,Math.round((q<16?.5:.25)*q)),d=2*q;
+  if(s.cut){const t=q<16?3:Math.round(.25*q),d=2*q;
     for(let i=1;i<s.c;i++)for(let y=0;y<FH;y+=2*d)g.fillRect(Math.round(i*s.cw*q-t/2),y,t,d);
     for(let j=1;j<s.r;j++)for(let x=0;x<cv.width;x+=2*d)g.fillRect(x,Math.round(j*s.ch*q-t/2),d,t)}
   page.forEach((k,i)=>{
@@ -141,7 +141,7 @@ function draw(cv,s,page,q,oy=0,bh0=0){
     const f1=fit(k,s.ch*.135),f2=s.note?fit(s.note,s.ch*.085):0,gap=s.ch*.055;
     let y=top+(s.ch-(bh+gap+f1*.72+(f2?gap+f2*.75:0)))/2,x=Math.round((cx-bw/2)*q);
     const y0=Math.round(y*q),h=Math.round(bh*q);
-    [...b.w].forEach((d,j)=>{const w=Math.round(d*b.x*q);if(j%2===0)g.fillRect(x,y0,w,h);x+=w});
+    [...b.w].forEach((d,j)=>{const w=q<16?d*b.x*q:Math.round(d*b.x*q);if(j%2===0)g.fillRect(x,y0,w,h);x+=w});
     y+=bh+gap+f1*.72;g.font=`bold ${f1*q}px ${FONT}`;g.fillText(k,cx*q,y*q);
     if(f2){y+=gap+f2*.75;g.font=`bold ${f2*q}px ${FONT}`;g.fillText(s.note,cx*q,y*q)}
   });
@@ -156,7 +156,7 @@ function render(){
   cur=Math.max(0,Math.min(cur,np-1));
   $("pg").hidden=np<2;$("pn").textContent=`Tờ ${cur+1} / ${np}`;$("prev").disabled=cur===0;$("next").disabled=cur>=np-1;
   $("png").textContent=np>1?"Lưu PNG tờ này":"Lưu ảnh PNG";$("pdf").textContent=np>1?`Tải PDF ${np} tờ`:"Tải PDF";
-  draw($("sheet"),S,bad?[]:S.pages[cur],8);$("sheet").setAttribute("aria-label",bad?"Tờ in trống":`Tờ ${S.n} khung, mã ${[...new Set(S.pages[cur])].join(", ")}`);
+  draw($("sheet"),S,bad?[]:S.pages[cur],S.paper==="A4"?4:8);$("sheet").setAttribute("aria-label",bad?"Tờ in trống":`Tờ ${S.n} khung, mã ${[...new Set(S.pages[cur])].join(", ")}`);
   if(bad)$("info").textContent="";
   else{const b=S.bar[S.pages[cur][0]];$("info").textContent=`${S.paper==="100x150"?"Giấy 100 × 150 mm":S.paper} ${S.land?"ngang":"dọc"}, mỗi tem ${mm(S.cw)} × ${mm(S.ch)} mm. In ở tỷ lệ 100%, mã vạch rộng ${mm(b.m*b.x)} mm.`}
   try{localStorage.setItem(KEY,JSON.stringify({codes:$("codes").value,n:S.n,paper:S.paper,note:S.note,cut:S.cut,mix:val("mix")}))}catch(e){}
