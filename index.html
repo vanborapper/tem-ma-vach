@@ -72,6 +72,7 @@ dialog img{display:block;max-width:100%;max-height:56vh;margin:0 auto 14px;borde
 <div id="hold"><canvas id="sheet" role="img"></canvas></div><p id="info"></p></div>
 <details id="more"><summary>Tùy chọn <span id="sum"></span></summary>
 <div class="f"><label class="t" for="note">Dòng chữ thêm (không bắt buộc)</label><input type="text" id="note" maxlength="60" placeholder="Tên sản phẩm, màu, size"></div>
+<fieldset class="f" id="rots"><legend>Hướng tem trên giấy</legend><div class="m"><label><input type="radio" name="rot" id="rot0" value="0" checked>Đứng thẳng</label><label><input type="radio" name="rot" id="rot1" value="1">Xoay, mã to hơn</label></div></fieldset>
 <label class="c f"><input type="checkbox" id="cut" checked>In đường cắt giữa các khung</label></details>
 <div class="two"><button class="b" id="pdf">Tải PDF</button><button class="b" id="prt" hidden>In ngay</button></div>
 </section>
@@ -96,20 +97,20 @@ function encode(t){
   v.push(v.reduce((s,x,k)=>s+x*(k||1),0)%103,106);
   return v.map(x=>P[x]).join("");
 }
-const A6=[105,148],GRID={4:[2,2,1],6:[2,3,0],9:[3,3,1]},MAXC=200,FONT="Arial,Helvetica,sans-serif";
-$("ns").innerHTML=[4,6,9].map(n=>{const[c,r,l]=GRID[n];return`<label><input type="radio" name="n" id="n${n}" value="${n}" aria-label="${n} khung"${n===4?" checked":""}><i style="width:${l?38:28}px;height:${l?28:38}px;grid-template-columns:repeat(${c},1fr)">${"<b></b>".repeat(n)}</i><span>${n}</span></label>`}).join("");
+const A6=[105,148],GRID={4:[2,2],6:[2,3],9:[3,3]},MAXC=200,FONT="Arial,Helvetica,sans-serif";
+$("ns").innerHTML=[4,6,9].map(n=>{const[c]=GRID[n];return`<label><input type="radio" name="n" id="n${n}" value="${n}" aria-label="${n} khung"${n===4?" checked":""}><i style="width:28px;height:38px;grid-template-columns:repeat(${c},1fr)">${"<b></b>".repeat(n)}</i><span>${n}</span></label>`}).join("");
 const val=n=>document.querySelector(`input[name=${n}]:checked`).value;
 let S=null,cur=0;
 const KEY="tem-ma-vach",BTN=["png","shr","pdf","prt"];
 try{const o=JSON.parse(localStorage.getItem(KEY)||"{}");
   if(typeof o.codes==="string"&&o.codes.trim())$("codes").value=o.codes;
   if(GRID[o.n])$("n"+o.n).checked=true;
-  if(typeof o.note==="string")$("note").value=o.note;if(o.cut===false)$("cut").checked=false;if(o.mix==="1")$("mix1").checked=true}catch(e){}
+  if(typeof o.note==="string")$("note").value=o.note;if(o.cut===false)$("cut").checked=false;if(o.mix==="1")$("mix1").checked=true;if(o.rot==="1")$("rot1").checked=true}catch(e){}
 
 function read(){
   const codes=$("codes").value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean),n=+val("n"),mix=val("mix")==="1"&&codes.length>1;
-  const[c,r,land]=GRID[n],p=A6,W=land?p[1]:p[0],H=land?p[0]:p[1],cw=W/c,ch=H/r;
-  const s={codes,n,mix,c,r,land,W,H,cw,ch,paper:"A6",note:$("note").value.trim(),cut:$("cut").checked,err:"",pages:[],bar:{}};
+  const[c,r]=GRID[n],[W,H]=A6,rot=n!==6&&val("rot")==="1",LW=rot?H:W,LH=rot?W:H,cw=LW/c,ch=LH/r;
+  const s={codes,n,mix,c,r,rot,LW,LH,W,H,cw,ch,paper:"A6",note:$("note").value.trim(),cut:$("cut").checked,err:"",pages:[],bar:{}};
   if(!codes.length)s.err="Nhập ít nhất một mã để tạo tem.";
   else if(codes.length>MAXC)s.err=`Mỗi lần tạo tối đa ${MAXC} mã, bạn đang nhập ${codes.length} mã.`;
   else for(const k of codes){
@@ -129,16 +130,16 @@ function read(){
   return s;
 }
 function draw(cv,s,page,q,oy=0,bh0=0){
-  const FH=Math.round(s.H*q);cv.width=Math.round(s.W*q);cv.height=bh0||FH;
+  const FH=Math.round(s.H*q),lw=Math.round(s.LW*q),lh=Math.round(s.LH*q);cv.width=Math.round(s.W*q);cv.height=bh0||FH;
   const g=cv.getContext("2d",{willReadFrequently:q>8});
-  g.fillStyle="#fff";g.fillRect(0,0,cv.width,cv.height);g.translate(0,-oy);g.fillStyle="#000";g.textAlign="center";g.textBaseline="alphabetic";
+  g.fillStyle="#fff";g.fillRect(0,0,cv.width,cv.height);if(s.rot)g.setTransform(0,1,-1,0,cv.width,-oy);else g.translate(0,-oy);g.fillStyle="#000";g.textAlign="center";g.textBaseline="alphabetic";
   if(s.cut){const t=q<16?3:Math.round(.25*q),d=2*q;
-    for(let i=1;i<s.c;i++)for(let y=0;y<FH;y+=2*d)g.fillRect(Math.round(i*s.cw*q-t/2),y,t,d);
-    for(let j=1;j<s.r;j++)for(let x=0;x<cv.width;x+=2*d)g.fillRect(x,Math.round(j*s.ch*q-t/2),d,t)}
+    for(let i=1;i<s.c;i++)for(let y=0;y<lh;y+=2*d)g.fillRect(Math.round(i*s.cw*q-t/2),y,t,d);
+    for(let j=1;j<s.r;j++)for(let x=0;x<lw;x+=2*d)g.fillRect(x,Math.round(j*s.ch*q-t/2),d,t)}
   page.forEach((k,i)=>{
     const b=s.bar[k],bw=b.m*b.x,cx=(i%s.c+.5)*s.cw,top=Math.floor(i/s.c)*s.ch;
     const fit=(t,mm,lim=Math.min(s.cw*.92,Math.max(bw*1.08,s.cw*.7)))=>{g.font=`bold ${mm*q}px ${FONT}`;const w=g.measureText(t).width/q;return w>lim?mm*lim/w:mm};
-    const f1=fit(k,Math.max(4,s.ch*.1)),f2=s.note?fit(s.note,Math.max(3.2,s.ch*.075),s.cw*.92):0,gap=2,pad=3,bh=s.ch-2*pad-gap-f1*.72-(f2?gap+f2*.95:0);
+    const f1=fit(k,Math.max(4,Math.min(s.ch,s.cw)*.1)),f2=s.note?fit(s.note,Math.max(3.2,Math.min(s.ch,s.cw)*.075),s.cw*.92):0,gap=2,pad=3,bh=s.ch-2*pad-gap-f1*.72-(f2?gap+f2*.95:0);
     let y=top+pad,x=Math.round((cx-bw/2)*q);
     const y0=Math.round(y*q),h=Math.round(bh*q);
     [...b.w].forEach((d,j)=>{const w=q<16?d*b.x*q:Math.round(d*b.x*q);if(j%2===0)g.fillRect(x,y0,w,h);x+=w});
@@ -149,17 +150,17 @@ function draw(cv,s,page,q,oy=0,bh0=0){
 const mm=x=>(Math.round(x*10)/10).toLocaleString("vi-VN");
 function render(){
   S=read();const bad=!!S.err,np=S.pages.length;
-  $("err").hidden=!bad;$("err").textContent=S.err;$("mix").hidden=S.codes.length<2;
+  $("err").hidden=!bad;$("err").textContent=S.err;$("mix").hidden=S.codes.length<2;$("rots").hidden=S.n===6;
   $("ch").textContent=S.codes.length===1&&S.codes[0]==="WH12345678"?"WH12345678 là mã ví dụ. Nhiều mã thì mỗi dòng một mã.":S.codes.length>1?`Đang có ${S.codes.length} mã.`:"Nhiều mã thì mỗi dòng một mã.";
   for(const i of BTN)$(i).disabled=bad;const ta=$("codes");ta.style.height="auto";ta.style.height=Math.min(152,ta.scrollHeight+3)+"px";
-  $("sum").textContent=[S.note&&"có chữ thêm",S.cut?"có đường cắt":"không đường cắt"].filter(Boolean).join(", ");
+  $("sum").textContent=[S.rot&&"tem xoay",S.note&&"có chữ thêm",S.cut?"có đường cắt":"không đường cắt"].filter(Boolean).join(", ");
   cur=Math.max(0,Math.min(cur,np-1));
   $("pg").hidden=np<2;$("pn").textContent=`Tờ ${cur+1} / ${np}`;$("prev").disabled=cur===0;$("next").disabled=cur>=np-1;
   $("png").textContent=np>1?"Lưu PNG tờ này":"Lưu ảnh PNG";$("pdf").textContent=np>1?`Tải PDF ${np} tờ`:"Tải PDF";
   draw($("sheet"),S,bad?[]:S.pages[cur],8);$("sheet").setAttribute("aria-label",bad?"Tờ in trống":`Tờ ${S.n} khung, mã ${[...new Set(S.pages[cur])].join(", ")}`);
   if(bad)$("info").textContent="";
-  else{const b=S.bar[S.pages[cur][0]];$("info").textContent=`A6 ${S.land?"ngang":"dọc"}, mỗi tem ${mm(S.cw)} × ${mm(S.ch)} mm. In ở tỷ lệ 100%, mã vạch rộng ${mm(b.m*b.x)} mm.`}
-  try{localStorage.setItem(KEY,JSON.stringify({codes:$("codes").value,n:S.n,paper:S.paper,note:S.note,cut:S.cut,mix:val("mix")}))}catch(e){}
+  else{const b=S.bar[S.pages[cur][0]];$("info").textContent=`A6 dọc, mỗi tem ${mm(S.cw)} × ${mm(S.ch)} mm. In ở tỷ lệ 100%, mã vạch rộng ${mm(b.m*b.x)} mm.`}
+  try{localStorage.setItem(KEY,JSON.stringify({codes:$("codes").value,n:S.n,paper:S.paper,note:S.note,cut:S.cut,mix:val("mix"),rot:val("rot")}))}catch(e){}
 }
 /* Xuất file: ảnh đen trắng 1 bit, 16 điểm/mm (406 dpi, gấp đôi máy in 203 dpi) */
 const Q=16,enc=new TextEncoder();
@@ -222,7 +223,7 @@ $("prt").onclick=()=>run(async s=>{
   window.print();return"Trong hộp thoại in, chọn tỷ lệ 100%."});
 let held=null;
 $("shr").onclick=()=>run(async s=>{
-  const p=s.pages[cur],k=JSON.stringify([s.paper,s.n,s.note,s.cut,p]);
+  const p=s.pages[cur],k=JSON.stringify([s.rot,s.n,s.note,s.cut,p]);
   if(held?.k!==k)held={k,f:new File([await toPNG(s,p)],fname(s,p,"png"),{type:"image/png"})};
   try{await navigator.share({files:[held.f]});return""}
   catch(e){return e.name==="AbortError"?"":e.name==="NotAllowedError"?"Ảnh đã sẵn sàng, bấm Chia sẻ lần nữa.":"Máy này không chia sẻ được ảnh, bạn dùng nút Lưu ảnh PNG."}});
