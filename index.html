@@ -72,7 +72,6 @@ dialog img{display:block;max-width:100%;max-height:56vh;margin:0 auto 14px;borde
 <div id="hold"><canvas id="sheet" role="img"></canvas></div><p id="info"></p></div>
 <details id="more"><summary>Tùy chọn <span id="sum"></span></summary>
 <div class="f"><label class="t" for="note">Dòng chữ thêm (không bắt buộc)</label><input type="text" id="note" maxlength="60" placeholder="Tên sản phẩm, màu, size"></div>
-<fieldset class="f" id="rots"><legend>Hướng tem trên giấy</legend><div class="m"><label><input type="radio" name="rot" id="rot0" value="0" checked>Đứng thẳng</label><label><input type="radio" name="rot" id="rot1" value="1">Xoay, mã to hơn</label></div></fieldset>
 <label class="c f"><input type="checkbox" id="cut" checked>In đường cắt giữa các khung</label></details>
 <div class="two"><button class="b" id="pdf">Tải PDF</button><button class="b" id="prt" hidden>In ngay</button></div>
 </section>
@@ -105,11 +104,11 @@ const KEY="tem-ma-vach",BTN=["png","shr","pdf","prt"];
 try{const o=JSON.parse(localStorage.getItem(KEY)||"{}");
   if(typeof o.codes==="string"&&o.codes.trim())$("codes").value=o.codes;
   if(GRID[o.n])$("n"+o.n).checked=true;
-  if(typeof o.note==="string")$("note").value=o.note;if(o.cut===false)$("cut").checked=false;if(o.mix==="1")$("mix1").checked=true;if(o.rot==="1")$("rot1").checked=true}catch(e){}
+  if(typeof o.note==="string")$("note").value=o.note;if(o.cut===false)$("cut").checked=false;if(o.mix==="1")$("mix1").checked=true}catch(e){}
 
 function read(){
   const codes=$("codes").value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean),n=+val("n"),mix=val("mix")==="1"&&codes.length>1;
-  const[c,r]=GRID[n],[W,H]=A6,rot=n!==6&&val("rot")==="1",LW=rot?H:W,LH=rot?W:H,cw=LW/c,ch=LH/r;
+  const[c,r]=GRID[n],[W,H]=A6,rot=n!==6,LW=rot?H:W,LH=rot?W:H,cw=LW/c,ch=LH/r;
   const s={codes,n,mix,c,r,rot,LW,LH,W,H,cw,ch,paper:"A6",note:$("note").value.trim(),cut:$("cut").checked,err:"",pages:[],bar:{}};
   if(!codes.length)s.err="Nhập ít nhất một mã để tạo tem.";
   else if(codes.length>MAXC)s.err=`Mỗi lần tạo tối đa ${MAXC} mã, bạn đang nhập ${codes.length} mã.`;
@@ -150,17 +149,17 @@ function draw(cv,s,page,q,oy=0,bh0=0){
 const mm=x=>(Math.round(x*10)/10).toLocaleString("vi-VN");
 function render(){
   S=read();const bad=!!S.err,np=S.pages.length;
-  $("err").hidden=!bad;$("err").textContent=S.err;$("mix").hidden=S.codes.length<2;$("rots").hidden=S.n===6;
+  $("err").hidden=!bad;$("err").textContent=S.err;$("mix").hidden=S.codes.length<2;
   $("ch").textContent=S.codes.length===1&&S.codes[0]==="WH12345678"?"WH12345678 là mã ví dụ. Nhiều mã thì mỗi dòng một mã.":S.codes.length>1?`Đang có ${S.codes.length} mã.`:"Nhiều mã thì mỗi dòng một mã.";
   for(const i of BTN)$(i).disabled=bad;const ta=$("codes");ta.style.height="auto";ta.style.height=Math.min(152,ta.scrollHeight+3)+"px";
-  $("sum").textContent=[S.rot&&"tem xoay",S.note&&"có chữ thêm",S.cut?"có đường cắt":"không đường cắt"].filter(Boolean).join(", ");
+  $("sum").textContent=[S.note&&"có chữ thêm",S.cut?"có đường cắt":"không đường cắt"].filter(Boolean).join(", ");
   cur=Math.max(0,Math.min(cur,np-1));
   $("pg").hidden=np<2;$("pn").textContent=`Tờ ${cur+1} / ${np}`;$("prev").disabled=cur===0;$("next").disabled=cur>=np-1;
   $("png").textContent=np>1?"Lưu PNG tờ này":"Lưu ảnh PNG";$("pdf").textContent=np>1?`Tải PDF ${np} tờ`:"Tải PDF";
   draw($("sheet"),S,bad?[]:S.pages[cur],8);$("sheet").setAttribute("aria-label",bad?"Tờ in trống":`Tờ ${S.n} khung, mã ${[...new Set(S.pages[cur])].join(", ")}`);
   if(bad)$("info").textContent="";
   else{const b=S.bar[S.pages[cur][0]];$("info").textContent=`A6 dọc, mỗi tem ${mm(S.cw)} × ${mm(S.ch)} mm. In ở tỷ lệ 100%, mã vạch rộng ${mm(b.m*b.x)} mm.`}
-  try{localStorage.setItem(KEY,JSON.stringify({codes:$("codes").value,n:S.n,paper:S.paper,note:S.note,cut:S.cut,mix:val("mix"),rot:val("rot")}))}catch(e){}
+  try{localStorage.setItem(KEY,JSON.stringify({codes:$("codes").value,n:S.n,paper:S.paper,note:S.note,cut:S.cut,mix:val("mix")}))}catch(e){}
 }
 /* Xuất file: ảnh đen trắng 1 bit, 16 điểm/mm (406 dpi, gấp đôi máy in 203 dpi) */
 const Q=16,enc=new TextEncoder();
@@ -223,7 +222,7 @@ $("prt").onclick=()=>run(async s=>{
   window.print();return"Trong hộp thoại in, chọn tỷ lệ 100%."});
 let held=null;
 $("shr").onclick=()=>run(async s=>{
-  const p=s.pages[cur],k=JSON.stringify([s.rot,s.n,s.note,s.cut,p]);
+  const p=s.pages[cur],k=JSON.stringify([s.n,s.note,s.cut,p]);
   if(held?.k!==k)held={k,f:new File([await toPNG(s,p)],fname(s,p,"png"),{type:"image/png"})};
   try{await navigator.share({files:[held.f]});return""}
   catch(e){return e.name==="AbortError"?"":e.name==="NotAllowedError"?"Ảnh đã sẵn sàng, bấm Chia sẻ lần nữa.":"Máy này không chia sẻ được ảnh, bạn dùng nút Lưu ảnh PNG."}});
