@@ -138,7 +138,7 @@ function draw(cv,s,page,q,oy=0,bh0=0){
   page.forEach((k,i)=>{
     const b=s.bar[k],bw=b.m*b.x,cx=(i%s.c+.5)*s.cw,top=Math.floor(i/s.c)*s.ch;
     const fit=(t,mm,lim=Math.min(s.cw*.92,Math.max(bw*1.08,s.cw*.7)))=>{g.font=`bold ${mm*q}px ${FONT}`;const w=g.measureText(t).width/q;return w>lim?mm*lim/w:mm};
-    const f1=fit(k,s.ch*.2),f2=s.note?fit(s.note,s.ch*.11,s.cw*.92):0,gap=2,pad=3,bh=s.ch-2*pad-gap-f1*.72-(f2?gap+f2*.95:0);
+    const f1=fit(k,Math.max(4,s.ch*.1)),f2=s.note?fit(s.note,Math.max(3.2,s.ch*.075),s.cw*.92):0,gap=2,pad=3,bh=s.ch-2*pad-gap-f1*.72-(f2?gap+f2*.95:0);
     let y=top+pad,x=Math.round((cx-bw/2)*q);
     const y0=Math.round(y*q),h=Math.round(bh*q);
     [...b.w].forEach((d,j)=>{const w=q<16?d*b.x*q:Math.round(d*b.x*q);if(j%2===0)g.fillRect(x,y0,w,h);x+=w});
