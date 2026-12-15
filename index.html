@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8">
+<title>Tạo tem mã vạch</title>
+<meta name="claude:search" content="Công cụ tạo tem mã vạch Code 128: dán mã vào, chọn 4, 6 hoặc 9 khung, xem trước tờ in rồi tải PNG hoặc PDF khổ A4, A6 hay 100 x 150 mm. Barcode label sheet generator. Nền màu bìa carton, tờ giấy trắng xem trước bên cạnh bảng điều khiển.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Be+Vietnam+Pro:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#d6ab74,#2a1d11);--deep:light-dark(#c2935a,#1e140b);--ink:light-dark(#1d140b,#f6ead9);--panel:light-dark(#fff,#3a2a1a);--line:light-dark(#8a6a45,#8f7455);--red:light-dark(#c81e0c,#ff6a52);--on:light-dark(#fff,#210a05)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+h1{font:700 clamp(36px,5vw,50px)/1.05 "Barlow Condensed","Arial Narrow",sans-serif;margin:0 0 20px;text-wrap:balance}
+button,input,textarea,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+main{display:grid;grid-template-columns:minmax(290px,400px) minmax(0,1fr);min-height:100vh}
+#tool{padding:clamp(20px,3vw,40px) clamp(16px,2.6vw,36px)}
+label.t,legend{display:block;font-weight:600;padding:0;margin:0 0 6px}
+textarea,input[type=text],select{width:100%;min-height:46px;padding:10px 12px;background:var(--panel);border:1.5px solid var(--line);border-radius:4px}
+textarea{display:block;font:600 18px/1.5 ui-monospace,Consolas,monospace;resize:vertical;min-height:92px}
+.f{margin:0 0 18px;border:0;padding:0}
+.h{font-size:14px;margin:6px 0 0}
+#err{font-weight:600;color:var(--on);background:var(--red);padding:8px 12px;border-radius:4px;margin:8px 0 0}
+.n{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.n label,.m label{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;min-height:60px;padding:8px;background:var(--panel);border:1.5px solid var(--line);border-radius:4px;cursor:pointer;font-weight:600;text-align:center}
+.n input,.m input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.n label:has(:checked),.m label:has(:checked){background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.n label:has(:focus-visible),.m label:has(:focus-visible){outline:3px solid var(--red);outline-offset:2px}
+.n span{font-size:24px;line-height:1}.n i{display:grid;gap:2px;border:2px solid;padding:2px;flex:none}.n i b{background:currentColor}
+.m{display:grid;grid-template-columns:1fr 1fr;gap:8px}.m label{min-height:46px;font-size:15px}
+.c{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}.c input{width:22px;height:22px;accent-color:var(--red);margin:0}
+.go{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.go button,dialog button,#pg button{min-height:50px;padding:8px 14px;border-radius:4px;border:1.5px solid var(--ink);background:transparent;font-weight:600;cursor:pointer}
+.go #png{background:var(--red);border-color:var(--red);color:var(--on)}
+#prt{grid-column:1/-1}
+button:disabled{opacity:.45;cursor:not-allowed}
+</style>
+<main>
+<section id="tool">
+<h1>Tạo tem mã vạch</h1>
+<div class="f"><label class="t" for="codes">Mã sản phẩm</label>
+<textarea id="codes" rows="3" spellcheck="false" autocapitalize="off" autocomplete="off" aria-describedby="ch err">WH12345678</textarea>
+<p class="h" id="ch">WH12345678 là mã ví dụ, dán mã của bạn để thay. Nhiều mã thì mỗi dòng một mã.</p><p id="err" role="alert" hidden></p></div>
+<fieldset class="f" id="mix" hidden><legend>Cách xếp nhiều mã</legend><div class="m">
+<label><input type="radio" name="mix" id="mix0" value="0" checked>Mỗi mã một tờ</label><label><input type="radio" name="mix" id="mix1" value="1">Mỗi mã một tem</label></div></fieldset>
+<fieldset class="f"><legend>Số khung trên một tờ</legend><div class="n" id="ns"></div></fieldset>
+<div class="f"><label class="t" for="paper">Khổ giấy</label><select id="paper"><option value="A4">A4 (210 × 297 mm)</option><option value="A6">A6 (105 × 148 mm)</option><option value="100x150">Tem 100 × 150 mm</option></select></div>
+<div class="f"><label class="t" for="note">Dòng chữ thêm (không bắt buộc)</label><input type="text" id="note" maxlength="60" placeholder="Tên sản phẩm, màu, size"></div>
+<label class="c f"><input type="checkbox" id="cut" checked>In đường cắt giữa các khung</label>
+<div class="go"><button id="png">Tải PNG</button><button id="pdf">Tải PDF</button><button id="prt" hidden>In ngay</button></div>
+<p class="h" id="st" role="status"></p>
+</section>
+<style>
+#view{background:var(--deep);padding:clamp(20px,3vw,44px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px}
+#hold{width:100%;display:flex;justify-content:center}
+#sheet{display:block;max-width:100%;max-height:calc(100vh - 170px);background:#fff;box-shadow:10px 12px 0 rgb(40 22 5/.28)}
+#info{margin:0;text-align:center;font-size:15px;max-width:62ch}
+#pg{display:flex;align-items:center;gap:12px}#pg button{min-height:44px}
+dialog{width:min(720px,94vw);border:0;border-radius:6px;padding:20px;background:var(--panel);color:var(--ink)}dialog::backdrop{background:rgb(20 10 2/.7)}
+dialog h2{font:700 28px/1.1 "Barlow Condensed","Arial Narrow",sans-serif;margin:0 0 8px}dialog p{margin:0 0 12px}
+dialog img{display:block;max-width:100%;max-height:56vh;margin:0 auto 14px;border:1px solid var(--line);background:#fff}
+#paperout{display:none}
+@media(max-width:699px){main{grid-template-columns:minmax(0,1fr)}#sheet{max-height:none}#view{justify-content:flex-start}}
+@media print{main,dialog{display:none!important}body{background:#fff}#paperout{display:block}#paperout img{display:block;width:var(--pw);height:var(--ph);break-after:page}#paperout img:last-child{break-after:auto}}
+</style>
+<section id="view" aria-label="Xem trước tờ in">
+<div id="pg" hidden><button id="prev">Trước</button><span id="pn"></span><button id="next">Sau</button></div>
+<div id="hold"><canvas id="sheet" role="img"></canvas></div>
+<p id="info"></p>
+</section>
+</main>
+<dialog id="dlg"><h2>Lưu ảnh tem</h2><p>Trên máy tính: bấm chuột phải vào ảnh, chọn “Lưu hình ảnh thành…”. Trên điện thoại: nhấn giữ ảnh rồi chọn lưu.</p><img id="big" alt="Tờ tem mã vạch để lưu"><button id="cls">Đóng</button></dialog>
+<div id="paperout"></div>
+<script>
+{
+const $=id=>document.getElementById(id);
+/* Code 128: độ rộng vạch cho giá trị 0–106 */
+const P="212222 222122 222221 121223 121322 131222 122213 122312 132212 221213 221312 231212 112232 122132 122231 113222 123122 123221 223211 221132 221231 213212 223112 312131 311222 321122 321221 312212 322112 322211 212123 212321 232121 111323 131123 131321 112313 132113 132311 211313 231113 231311 112133 112331 132131 113123 113321 133121 313121 211331 231131 213113 213311 213131 311123 311321 331121 312113 312311 332111 314111 221411 431111 111224 111422 121124 121421 141122 141221 112214 112412 122114 122411 142112 142211 241211 221114 413111 241112 134111 111242 121142 121241 114212 124112 124211 411212 421112 421211 212141 214121 412121 111143 111341 131141 114113 114311 411113 411311 113141 114131 311141 411131 211412 211214 211232 2331112".split(" ");
+function encode(t){
+  const run=i=>{let n=0;while(i+n<t.length&&t[i+n]>="0"&&t[i+n]<="9")n++;return n};
+  const r0=run(0);let C=r0>=4||(r0===t.length&&r0===2),v=[C?105:104],i=0;
+  while(i<t.length){
+    const r=run(i);
+    if(C){if(r>=2){v.push(+t.substr(i,2));i+=2}else{v.push(100);C=false}}
+    else if(r%2===0&&(r>=6||(r>=4&&i+r===t.length))){v.push(99);C=true}
+    else v.push(t.charCodeAt(i++)-32);
+  }
+  v.push(v.reduce((s,x,k)=>s+x*(k||1),0)%103,106);
+  return v.map(x=>P[x]).join("");
+}
+const PAPER={A4:[210,297],A6:[105,148],"100x150":[100,150]},GRID={4:[2,2,1],6:[2,3,0],9:[3,3,1]},MAXC=200,FONT="Arial,Helvetica,sans-serif";
+$("ns").innerHTML=[4,6,9].map(n=>{const[c,r,l]=GRID[n];return`<label><input type="radio" name="n" id="n${n}" value="${n}" aria-label="${n} khung"${n===4?" checked":""}><i style="width:${l?38:28}px;height:${l?28:38}px;grid-template-columns:repeat(${c},1fr)">${"<b></b>".repeat(n)}</i><span>${n}</span></label>`}).join("");
+const val=n=>document.querySelector(`input[name=${n}]:checked`).value;
+let S=null,cur=0;
+const KEY="tem-ma-vach";
+try{const o=JSON.parse(localStorage.getItem(KEY)||"{}");
+  if(typeof o.codes==="string"&&o.codes.trim())$("codes").value=o.codes;
+  if(GRID[o.n])$("n"+o.n).checked=true;if(PAPER[o.paper])$("paper").value=o.paper;
+  if(typeof o.note==="string")$("note").value=o.note;if(o.cut===false)$("cut").checked=false;if(o.mix==="1")$("mix1").checked=true}catch(e){}
+
+function read(){
+  const codes=$("codes").value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean),n=+val("n"),mix=val("mix")==="1"&&codes.length>1;
+  const[c,r,land]=GRID[n],p=PAPER[$("paper").value],W=land?p[1]:p[0],H=land?p[0]:p[1],cw=W/c,ch=H/r;
+  const s={codes,n,mix,c,r,land,W,H,cw,ch,paper:$("paper").value,note:$("note").value.trim(),cut:$("cut").checked,err:"",pages:[],bar:{}};
+  if(!codes.length)s.err="Nhập ít nhất một mã để tạo tem.";
+  else if(codes.length>MAXC)s.err=`Mỗi lần tạo tối đa ${MAXC} mã, bạn đang nhập ${codes.length} mã.`;
+  else for(const k of codes){
+    if(/[^\x20-\x7e]/.test(k)){s.err=`Mã “${k}” có dấu tiếng Việt hoặc ký tự lạ. Mã vạch chỉ nhận chữ không dấu, số và ký hiệu thường.`;break}
+    if(s.bar[k])continue;
+    const w=encode(k),m=[...w].reduce((a,x)=>a+ +x,0);
+    /* bề rộng vạch là bội số 0,125 mm = 1 điểm in của máy 203 dpi */
+    let x=Math.min(8,Math.floor(Math.min(cw*.86/m,cw/(m+19.5))/.125+1e-6))*.125;
+    if(x<.25){s.err=`Mã “${k}” quá dài cho khung này. Chọn ít khung hơn hoặc khổ giấy lớn hơn.`;break}
+    s.bar[k]={w,m,x};
+  }
+  if(!s.err){
+    if(mix)for(let i=0;i<codes.length;i+=n)s.pages.push(codes.slice(i,i+n));
+    else s.pages=codes.map(k=>Array(n).fill(k));
+  }
+  return s;
+}
+function draw(cv,s,page,q){
+  cv.width=Math.round(s.W*q);cv.height=Math.round(s.H*q);
+  const g=cv.getContext("2d",{willReadFrequently:q>8});
+  g.fillStyle="#fff";g.fillRect(0,0,cv.width,cv.height);g.fillStyle="#000";g.textAlign="center";g.textBaseline="alphabetic";
+  if(s.cut){const t=Math.max(2,Math.round(.25*q)),d=2*q;
+    for(let i=1;i<s.c;i++)for(let y=0;y<cv.height;y+=2*d)g.fillRect(Math.round(i*s.cw*q-t/2),y,t,d);
+    for(let j=1;j<s.r;j++)for(let x=0;x<cv.width;x+=2*d)g.fillRect(x,Math.round(j*s.ch*q-t/2),d,t)}
+  page.forEach((k,i)=>{
+    const b=s.bar[k],bw=b.m*b.x,cx=(i%s.c+.5)*s.cw,top=Math.floor(i/s.c)*s.ch,bh=Math.min(s.ch*.54,Math.max(bw*.5,s.ch*.4));
+    const fit=(t,mm)=>{g.font=`bold ${mm*q}px ${FONT}`;const w=g.measureText(t).width/q,lim=s.cw*.88;return w>lim?mm*lim/w:mm};
+    const f1=fit(k,s.ch*.135),f2=s.note?fit(s.note,s.ch*.085):0,gap=s.ch*.055;
+    let y=top+(s.ch-(bh+gap+f1*.72+(f2?gap+f2*.75:0)))/2,x=Math.round((cx-bw/2)*q);
+    const y0=Math.round(y*q),h=Math.round(bh*q);
+    [...b.w].forEach((d,j)=>{const w=Math.round(d*b.x*q);if(j%2===0)g.fillRect(x,y0,w,h);x+=w});
+    y+=bh+gap+f1*.72;g.font=`bold ${f1*q}px ${FONT}`;g.fillText(k,cx*q,y*q);
+    if(f2){y+=gap+f2*.75;g.font=`bold ${f2*q}px ${FONT}`;g.fillText(s.note,cx*q,y*q)}
+  });
+}
+const mm=x=>(Math.round(x*10)/10).toLocaleString("vi-VN");
+function render(){
+  S=read();const bad=!!S.err,np=S.pages.length;
+  $("err").hidden=!bad;$("err").textContent=S.err;$("mix").hidden=S.codes.length<2;
+  $("ch").textContent=S.codes.length===1&&S.codes[0]==="WH12345678"?"WH12345678 là mã ví dụ, dán mã của bạn để thay. Nhiều mã thì mỗi dòng một mã.":S.codes.length>1?`Đang có ${S.codes.length} mã.`:"Nhiều mã thì mỗi dòng một mã.";
+  for(const i of["png","pdf","prt"])$(i).disabled=bad;
+  cur=Math.max(0,Math.min(cur,np-1));
+  $("pg").hidden=np<2;$("pn").textContent=`Tờ ${cur+1} / ${np}`;$("prev").disabled=cur===0;$("next").disabled=cur>=np-1;
+  $("png").textContent=np>1?"Tải PNG tờ này":"Tải PNG";$("pdf").textContent=np>1?`Tải PDF ${np} tờ`:"Tải PDF";
+  draw($("sheet"),S,bad?[]:S.pages[cur],8);$("sheet").setAttribute("aria-label",bad?"Tờ in trống":`Tờ ${S.n} khung, mã ${[...new Set(S.pages[cur])].join(", ")}`);
+  if(bad)$("info").textContent="";
+  else{const b=S.bar[S.pages[cur][0]];$("info").textContent=`${S.paper==="100x150"?"Giấy 100 × 150 mm":S.paper} ${S.land?"ngang":"dọc"}, mỗi tem ${mm(S.cw)} × ${mm(S.ch)} mm, mã vạch rộng ${mm(b.m*b.x)} mm. In ở tỷ lệ 100%.`}
+  try{localStorage.setItem(KEY,JSON.stringify({codes:$("codes").value,n:S.n,paper:S.paper,note:S.note,cut:S.cut,mix:val("mix")}))}catch(e){}
+}
+/* Xuất file: ảnh đen trắng 1 bit, 16 điểm/mm (406 dpi, gấp đôi máy in 203 dpi) */
+const Q=16,enc=new TextEncoder();
+const deflate=async u=>new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new CompressionStream("deflate"))).arrayBuffer());
+async function bits(s,page){
+  const c=document.createElement("canvas");draw(c,s,page,Q);
+  const w=c.width,h=c.height,d=c.getContext("2d").getImageData(0,0,w,h).data,rb=(w+7)>>3,o=new Uint8Array((rb+1)*h);
+  for(let y=0,p=0;y<h;y++){const r=y*(rb+1)+1;for(let x=0;x<w;x++,p+=4)if(d[p]>127)o[r+(x>>3)]|=128>>(x&7)}
+  c.width=c.height=0;return{w,h,z:await deflate(o)};
+}
+const CT=Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?0xedb88320^(n>>>1):n>>>1;return n>>>0});
+const crc=u=>{let c=0xffffffff;for(const b of u)c=CT[(c^b)&255]^(c>>>8);return(c^0xffffffff)>>>0};
+async function toPNG(s,page){
+  const{w,h,z}=await bits(s,page),chunk=(t,u)=>{const b=new Uint8Array(u.length+12),v=new DataView(b.buffer);v.setUint32(0,u.length);b.set(enc.encode(t),4);b.set(u,8);v.setUint32(8+u.length,crc(b.subarray(4,8+u.length)));return b};
+  const ih=new Uint8Array(13),a=new DataView(ih.buffer);a.setUint32(0,w);a.setUint32(4,h);ih[8]=1;
+  const ph=new Uint8Array(9),e=new DataView(ph.buffer);e.setUint32(0,Q*1000);e.setUint32(4,Q*1000);ph[8]=1;
+  return new Blob([new Uint8Array([137,80,78,71,13,10,26,10]),chunk("IHDR",ih),chunk("pHYs",ph),chunk("IDAT",z),chunk("IEND",new Uint8Array(0))],{type:"image/png"});
+}
+async function toPDF(s,tick){
+  const out=[],off=[];let len=0;const add=x=>{const u=typeof x==="string"?enc.encode(x):x;out.push(u);len+=u.length},obj=(n,f)=>{off[n]=len;add(n+" 0 obj\n");f();add("\nendobj\n")};
+  const pw=(s.W*72/25.4).toFixed(3),ph=(s.H*72/25.4).toFixed(3),N=s.pages.length,seen=new Map();
+  add("%PDF-1.4\n");obj(1,()=>add("<</Type/Catalog/Pages 2 0 R/ViewerPreferences<</PrintScaling/None>>>>"));
+  obj(2,()=>add(`<</Type/Pages/Count ${N}/Kids[${s.pages.map((_,i)=>3+i*3+" 0 R").join(" ")}]>>`));
+  for(let i=0;i<N;i++){
+    tick(i+1,N);await new Promise(r=>setTimeout(r));
+    const a=3+i*3,c=`q ${pw} 0 0 ${ph} 0 0 cm /I Do Q`,im=await bits(s,s.pages[i]);
+    obj(a,()=>add(`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${pw} ${ph}]/Contents ${a+1} 0 R/Resources<</XObject<</I ${a+2} 0 R>>>>>>`));
+    obj(a+1,()=>add(`<</Length ${c.length}>>stream\n${c}\nendstream`));
+    obj(a+2,()=>{add(`<</Type/XObject/Subtype/Image/Width ${im.w}/Height ${im.h}/ColorSpace/DeviceGray/BitsPerComponent 1/Filter/FlateDecode/DecodeParms<</Predictor 15/Colors 1/BitsPerComponent 1/Columns ${im.w}>>/Length ${im.z.length}>>stream\n`);add(im.z);add("\nendstream")});
+  }
+  const x=len,n=3+N*3;add(`xref\n0 ${n}\n0000000000 65535 f \n`+off.slice(1).map(o=>String(o).padStart(10,"0")+" 00000 n \n").join("")+`trailer<</Size ${n}/Root 1 0 R>>\nstartxref\n${x}\n%%EOF`);
+  return new Blob(out,{type:"application/pdf"});
+}
+const solo=!window.claude&&window.self===window.top,dl=window.claude?.use?window.claude.use("downloads").catch(()=>null):Promise.resolve(null);
+$("prt").hidden=!solo;
+const fname=(s,page,ext)=>`${(page?[...new Set(page)].length>1?"nhieu-ma":page[0]:s.codes.length>1?s.codes.length+"-ma":s.codes[0]).replace(/[^A-Za-z0-9._-]+/g,"-")}_${s.paper}_${s.n}khung${page&&s.pages.length>1?"_to"+(cur+1):""}.${ext}`;
+let url="";
+async function save(blob,filename,s,page){
+  if(solo){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),6e4);return"Đã tải "+filename+"."}
+  const d=await Promise.race([dl,new Promise(r=>setTimeout(r,4000,null))]);
+  if(d){try{await d.save({filename,data:blob});return"Đã tải "+filename+"."}catch(e){if(/declin|cancel|abort|denied/i.test((e.code||"")+" "+(e.name||"")+" "+e.message))return"Bạn đã hủy tải file."}}
+  if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(blob.type==="image/png"?blob:await toPNG(s,page));$("big").src=url;$("dlg").showModal();
+  return blob.type==="image/png"?"Lưu ảnh trong khung vừa mở.":"Không tải được PDF ở đây, bạn lưu ảnh PNG trong khung vừa mở.";
+}
+async function run(f){
+  const s=S,bs=["png","pdf","prt"];bs.forEach(i=>$(i).disabled=true);$("st").textContent="Đang tạo file…";
+  try{$("st").textContent=await f(s)}catch(e){$("st").textContent="Chưa tạo được file. Cập nhật trình duyệt rồi thử lại nhé."}
+  bs.forEach(i=>$(i).disabled=!!S.err);
+}
+const tick=(i,n)=>{if(n>1)$("st").textContent=`Đang tạo tờ ${i} / ${n}…`};
+$("png").onclick=()=>run(async s=>{const p=s.pages[cur],f=fname(s,p,"png");return save(await toPNG(s,p),f,s,p)});
+$("pdf").onclick=()=>run(async s=>{const p=s.pages[cur];return save(await toPDF(s,tick),fname(s,null,"pdf"),s,p)});
+$("prt").onclick=()=>run(async s=>{
+  const box=$("paperout");for(const i of box.children)URL.revokeObjectURL(i.src);box.textContent="";
+  let st=$("pgs");if(!st){st=document.createElement("style");st.id="pgs";document.head.append(st)}
+  st.textContent=`@page{size:${s.W}mm ${s.H}mm;margin:0}:root{--pw:${s.W}mm;--ph:${s.H-.2}mm}`;
+  for(let i=0;i<s.pages.length;i++){tick(i+1,s.pages.length);const m=new Image();m.src=URL.createObjectURL(await toPNG(s,s.pages[i]));box.append(m);await m.decode()}
+  window.print();return"Trong hộp thoại in, chọn tỷ lệ 100%."});
+$("cls").onclick=()=>$("dlg").close();
+$("prev").onclick=()=>{cur--;render()};$("next").onclick=()=>{cur++;render()};
+$("codes").onfocus=e=>{if(e.target.value.trim()==="WH12345678")e.target.select()};
+$("tool").addEventListener("input",()=>{$("st").textContent="";render()});
+render();
+}
+</script></body></html>
